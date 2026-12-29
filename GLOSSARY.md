@@ -37,5 +37,5 @@ The current wallpaper, with padding, placed behind the window in a **Screenshot*
 _Avoid_: Backdrop, frame
 
 **Text Recognition**:
-Reading the text shown in an **Area**. It gives text, not an image or a video, so it is not a **Capture**.
+Reading the text, QR codes, and barcodes shown in an **Area**. It gives text, not an image or a video, so it is not a **Capture**.
 _Avoid_: OCR capture, text capture
