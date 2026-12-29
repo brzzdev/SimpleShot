@@ -32,6 +32,14 @@ _Avoid_: App capture
 The whole of one display.
 _Avoid_: Desktop, fullscreen, monitor
 
+**Save Folder**:
+The folder that saved **Captures** go to.
+_Avoid_: Destination, output folder
+
+**Held Capture**:
+A **Capture** that couldn't be saved to the **Save Folder**, kept until the user saves or discards it.
+_Avoid_: Pending capture, queued capture, unsaved capture
+
 **Background**:
 The current wallpaper, with padding, placed behind the window in a **Screenshot** of a **Window**.
 _Avoid_: Backdrop, frame
