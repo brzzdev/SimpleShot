@@ -126,7 +126,7 @@ From the [GNU project's FAQ](https://www.gnu.org/licenses/gpl-faq.html), which i
 ### What gifski's author says
 
 - [README](https://github.com/ImageOptim/gifski/blob/61ac230f65374c70f238cb35f9247cd22b4672f1/README.md#license): "AGPL 3 or later. I can offer alternative licensing options, including commercial licenses. Let me know if you'd like to use it in a product incompatible with this license."
-- [LICENSE](https://github.com/ImageOptim/gifski/blob/61ac230f65374c70f238cb35f9247cd22b4672f1/LICENSE) opens with the same offer, then gives the AGPL text.
+- [LICENSE](https://github.com/ImageOptim/gifski/blob/61ac230f65374c70f238cb35f9247cd22b4672f1/LICENSE) is the unmodified AGPL text, with no exception or offer of its own.
 - [Issue 1](https://github.com/ImageOptim/gifski/issues/1), 2017: "It's AGPL 3 or later, but I'm happy to give exceptions if that license doesn't suit you."
 - [gif.ski](https://gif.ski): "You can use it in Free Software or license for use in a closed-source application or a service."
 - The [commercial licence page](https://supso.org/projects/pngquant) lists $950 a year for "Just me", and says it includes gifski.
@@ -139,7 +139,7 @@ TCA 2 is the dependency whose source isn't public. It is in private beta.
 
 - The [beta previews page](https://www.pointfree.co/beta-previews) offers "early access to the next generation of Point-Free libraries before they go public". It lists three earlier betas as now "publicly available".
 - The [announcement](https://www.pointfree.co/blog/posts/204-introducing-point-free-beta-previews) tells members that "you can pull the library into your projects immediately".
-- A [November 2026 post](https://www.pointfree.co/blog/posts/235-black-friday-save-30-on-point-free) lists it under "Coming in 2027".
+- A [November 2026 post](https://www.pointfree.co/blog/posts/235-black-friday-save-30-on-point-free) lists it under "Coming in 2027", among planned content. It says "we can't wait to get it into the hands of everyone", and gives no release date.
 
 None of those pages says whether an app containing the beta may be released to the public, or what licence version 2 will have.
 
