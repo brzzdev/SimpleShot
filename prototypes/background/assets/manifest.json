@@ -1,0 +1,133 @@
+{
+  "scale" : 2,
+  "screenHeight" : 1117,
+  "screenWidth" : 1728,
+  "wallpapers" : [
+    "wallpaper-day",
+    "wallpaper-night",
+    "wallpaper-dark",
+    "wallpaper-busy"
+  ],
+  "windows" : [
+    {
+      "appearance" : "light",
+      "bodyHeight" : 1200,
+      "bodyWidth" : 1800,
+      "bodyX" : 112,
+      "bodyY" : 76,
+      "file" : "document-light",
+      "isKey" : true,
+      "name" : "document",
+      "screenX" : 840,
+      "screenY" : 514
+    },
+    {
+      "appearance" : "light",
+      "bodyHeight" : 2174,
+      "bodyWidth" : 3456,
+      "bodyX" : 112,
+      "bodyY" : 76,
+      "file" : "maximised-light",
+      "isKey" : true,
+      "name" : "maximised",
+      "screenX" : 0,
+      "screenY" : 60
+    },
+    {
+      "appearance" : "light",
+      "bodyHeight" : 800,
+      "bodyWidth" : 1280,
+      "bodyX" : 0,
+      "bodyY" : 0,
+      "file" : "no-shadow-light",
+      "isKey" : true,
+      "name" : "no-shadow",
+      "screenX" : 1120,
+      "screenY" : 674
+    },
+    {
+      "appearance" : "light",
+      "bodyHeight" : 400,
+      "bodyWidth" : 560,
+      "bodyX" : 112,
+      "bodyY" : 76,
+      "file" : "small-light",
+      "isKey" : true,
+      "name" : "small",
+      "screenX" : 2360,
+      "screenY" : 434
+    },
+    {
+      "appearance" : "light",
+      "bodyHeight" : 2174,
+      "bodyWidth" : 1520,
+      "bodyX" : 112,
+      "bodyY" : 76,
+      "file" : "tall-light",
+      "isKey" : true,
+      "name" : "tall",
+      "screenX" : 240,
+      "screenY" : 60
+    },
+    {
+      "appearance" : "dark",
+      "bodyHeight" : 1200,
+      "bodyWidth" : 1800,
+      "bodyX" : 112,
+      "bodyY" : 76,
+      "file" : "document-dark",
+      "isKey" : true,
+      "name" : "document",
+      "screenX" : 840,
+      "screenY" : 514
+    },
+    {
+      "appearance" : "dark",
+      "bodyHeight" : 2174,
+      "bodyWidth" : 3456,
+      "bodyX" : 112,
+      "bodyY" : 76,
+      "file" : "maximised-dark",
+      "isKey" : true,
+      "name" : "maximised",
+      "screenX" : 0,
+      "screenY" : 60
+    },
+    {
+      "appearance" : "dark",
+      "bodyHeight" : 800,
+      "bodyWidth" : 1280,
+      "bodyX" : 0,
+      "bodyY" : 0,
+      "file" : "no-shadow-dark",
+      "isKey" : true,
+      "name" : "no-shadow",
+      "screenX" : 1120,
+      "screenY" : 674
+    },
+    {
+      "appearance" : "dark",
+      "bodyHeight" : 400,
+      "bodyWidth" : 560,
+      "bodyX" : 112,
+      "bodyY" : 76,
+      "file" : "small-dark",
+      "isKey" : true,
+      "name" : "small",
+      "screenX" : 2360,
+      "screenY" : 434
+    },
+    {
+      "appearance" : "dark",
+      "bodyHeight" : 2174,
+      "bodyWidth" : 1520,
+      "bodyX" : 112,
+      "bodyY" : 76,
+      "file" : "tall-dark",
+      "isKey" : true,
+      "name" : "tall",
+      "screenX" : 240,
+      "screenY" : 60
+    }
+  ]
+}

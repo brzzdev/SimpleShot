@@ -1,0 +1,192 @@
+<!doctype html>
+<!-- PROTOTYPE for https://github.com/brzzdev/SimpleShot/issues/7, throwaway.
+     Ways to put a Window on its Background, switchable via ?variant=, over real macOS 27 captures. -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Background prototype</title>
+<style>
+:root { --bg: var(--background, Canvas); --fg: var(--foreground, CanvasText); --line: var(--border, #8884); --soft: var(--muted, #8882); --hot: var(--primary, #0a6cff); --hot-fg: var(--primary-foreground, #fff); color-scheme: light dark; }
+body { margin: 0; padding: 20px 20px 76px; font: 13px/1.4 var(--font-sans, system-ui); color: var(--fg); }
+.controls { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; align-items: center; margin-bottom: 14px; }
+.controls > span { opacity: .7; }
+.group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+button { font: inherit; color: inherit; background: var(--soft); border: 1px solid transparent; border-radius: 7px; padding: 4px 10px; cursor: pointer; }
+button[aria-pressed=true] { background: var(--hot); color: var(--hot-fg); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+input[type=range] { width: min(260px, 50%); }
+#stage { display: grid; gap: 18px; }
+#stage.all { grid-template-columns: 1fr 1fr; align-items: start; }
+figure { margin: 0; min-width: 0; }
+.frame { overflow: auto; max-height: 640px; display: grid; justify-items: center; background: repeating-conic-gradient(#8883 0 25%, transparent 0 50%) 0 0 / 16px 16px; }
+.frame canvas { display: block; width: min(100%, var(--natural), var(--tallest, 640px) * var(--ratio)); cursor: zoom-in; }
+.all .frame { --tallest: 420px; }
+.frame.actual { justify-items: start; }
+.frame.actual canvas { width: var(--natural); cursor: zoom-out; }
+figcaption { margin-top: 6px; font-variant-numeric: tabular-nums; opacity: .8; }
+figcaption b { font-weight: 600; }
+#rule { margin: 0 0 14px; max-width: 70ch; }
+#switcher { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; background: #111; color: #fff; border-radius: 99px; padding: 6px; box-shadow: 0 4px 18px #0006; white-space: nowrap; }
+#switcher button { background: #333; color: #fff; border-radius: 99px; }
+#switcher output { min-width: 170px; text-align: center; }
+#assets { display: none; }
+</style>
+<body>
+<p id="rule"></p>
+<div class="controls" id="controls"></div>
+<div id="stage"></div>
+<div id="switcher"><button id="previous" aria-label="Previous variant">←</button><output id="name"></output><button id="next" aria-label="Next variant">→</button></div>
+<div id="assets"><!--ASSETS--></div>
+<script>
+const manifest = /*MANIFEST*/null;
+const { scale } = manifest;
+const display = { width: manifest.screenWidth * scale, height: manifest.screenHeight * scale };
+const shadowReach = { bottom: 74, side: 56, top: 38 };
+
+const variants = {
+  A: { name: 'Where it was', rule: 'The wallpaper stays at its real size, cropped to what was behind the window. Near an edge the crop slides back onto the display, and the wallpaper is enlarged only when the picture is bigger than the display.',
+       placement: 'in place', padding: 64, unit: 'fixed', shadow: 'as captured', corners: 'square' },
+  B: { name: 'Whole wallpaper', rule: 'The whole wallpaper is scaled to fill the picture, wherever the window was. Padding grows with the window.',
+       placement: 'scaled', padding: 8, unit: 'share', shadow: 'as captured', corners: 'square' },
+  C: { name: 'Floating card', rule: 'The whole wallpaper becomes a rounded card with transparent corners and wide padding. A window without a shadow is given one, and the window sits a little high to balance its shadow.',
+       placement: 'scaled', padding: 96, unit: 'fixed', shadow: 'always', corners: 'rounded', raised: true },
+  D: { name: 'Agreed', rule: 'The whole wallpaper is scaled to fill the picture and centred. Padding is 56 pt on every side, the shadow is the one macOS drew, and the outer corners are square.',
+       placement: 'scaled', padding: 56, unit: 'fixed', shadow: 'as captured', corners: 'square' },
+};
+const windows = ['document', 'small', 'tall', 'no-shadow', 'maximised'];
+const wallpapers = { day: 'light', busy: 'light', night: 'dark', dark: 'dark' };
+const query = new URLSearchParams(location.search);
+const state = { variant: variants[query.get('variant')] ? query.get('variant') : 'D', window: 'all', wallpaper: 'day', look: 'light' };
+const reset = () => Object.assign(state, { raised: false }, variants[state.variant]);
+reset();
+
+const image = name => document.getElementById(name);
+
+function paddingFor(body) {
+  if (state.unit === 'fixed') return state.padding * scale;
+  return Math.round(Math.max(body.width, body.height) * state.padding / 100);
+}
+
+function render(name) {
+  const shot = manifest.windows.find(w => w.name === name && w.appearance === state.look);
+  const body = { width: shot.bodyWidth, height: shot.bodyHeight };
+  const padding = paddingFor(body);
+  const out = { width: body.width + 2 * padding, height: body.height + 2 * padding };
+  const raise = state.raised && padding ? Math.min(9 * scale, padding / 4) : 0;
+  const canvas = document.createElement('canvas');
+  canvas.width = out.width; canvas.height = out.height;
+  const context = canvas.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+
+  if (state.corners === 'rounded') {
+    context.beginPath();
+    context.roundRect(0, 0, out.width, out.height, 26 * scale);
+    context.clip();
+  }
+
+  const cover = Math.max(out.width / display.width, out.height / display.height);
+  const zoom = state.placement === 'scaled' ? cover : Math.max(1, cover);
+  const crop = { width: out.width / zoom, height: out.height / zoom };
+  const slide = (wanted, size, limit) => Math.min(Math.max(wanted, 0), limit - size);
+  const wantedX = shot.screenX + body.width / 2 - crop.width / 2;
+  const wantedY = shot.screenY + body.height / 2 - crop.height / 2;
+  const x = state.placement === 'scaled' ? (display.width - crop.width) / 2 : slide(wantedX, crop.width, display.width);
+  const y = state.placement === 'scaled' ? (display.height - crop.height) / 2 : slide(wantedY, crop.height, display.height);
+  context.drawImage(image('wallpaper-' + state.wallpaper), x, y, crop.width, crop.height, 0, 0, out.width, out.height);
+
+  const hasShadow = shot.bodyX > 0;
+  const top = padding - raise;
+  if (state.shadow === 'always' && !hasShadow) {
+    context.shadowColor = '#0008'; context.shadowBlur = 56 * scale; context.shadowOffsetY = 18 * scale;
+  }
+  if (state.shadow === 'none' && hasShadow) {
+    context.save();
+    context.beginPath();
+    context.roundRect(padding, top, body.width, body.height, 16 * scale);
+    context.clip();
+  }
+  context.drawImage(image(shot.file), padding - shot.bodyX, top - shot.bodyY);
+  if (state.shadow === 'none' && hasShadow) context.restore();
+
+  canvas.style.setProperty('--natural', out.width / scale + 'px');
+  canvas.style.setProperty('--ratio', out.width / out.height);
+  const points = Math.round(padding / scale);
+  const shifted = state.placement === 'in place' && (Math.abs(x - wantedX) > 1 || Math.abs(y - wantedY) > 1);
+  const cut = hasShadow && state.shadow !== 'none' ? Math.max(0, shadowReach.bottom - points - raise / scale) : 0;
+  const notes = [`${out.width} × ${out.height} px`, `padding ${points} pt`, `wallpaper ${Math.round(zoom * 100)}%`];
+  if (shifted) notes.push('crop slid');
+  if (cut) notes.push(`shadow cut ${Math.round(cut)} pt below`);
+  if (!hasShadow) notes.push(state.shadow === 'always' ? 'shadow added' : 'no shadow of its own');
+
+  const figure = document.createElement('figure');
+  const frame = document.createElement('div');
+  frame.className = 'frame';
+  frame.append(canvas);
+  canvas.addEventListener('click', () => frame.classList.toggle('actual'));
+  const caption = document.createElement('figcaption');
+  caption.innerHTML = `<b>${name}</b> · ${notes.join(' · ')}`;
+  figure.append(frame, caption);
+  return figure;
+}
+
+function choice(title, key, options, apply) {
+  const label = document.createElement('span');
+  label.textContent = title;
+  const group = document.createElement('div');
+  group.className = 'group';
+  for (const option of options) {
+    const button = document.createElement('button');
+    button.textContent = option;
+    button.setAttribute('aria-pressed', String(state[key] === option));
+    button.addEventListener('click', () => { state[key] = option; apply?.(option); draw(); });
+    group.append(button);
+  }
+  controls.append(label, group);
+}
+
+const controls = document.getElementById('controls');
+
+function drawStage() {
+  const stage = document.getElementById('stage');
+  stage.className = state.window === 'all' ? 'all' : '';
+  stage.replaceChildren(...(state.window === 'all' ? windows : [state.window]).map(render));
+}
+
+function draw() {
+  controls.replaceChildren();
+  document.getElementById('rule').textContent = variants[state.variant].rule;
+  document.getElementById('name').textContent = `${state.variant} (${variants[state.variant].name})`;
+  choice('Window', 'window', ['all', ...windows]);
+  choice('Wallpaper', 'wallpaper', Object.keys(wallpapers), option => { state.look = wallpapers[option]; });
+  choice('Appearance', 'look', ['light', 'dark']);
+  choice('Placement', 'placement', ['in place', 'scaled']);
+  choice('Padding', 'unit', ['fixed', 'share'], unit => { state.padding = unit === 'fixed' ? 64 : 8; });
+  const slider = document.createElement('input');
+  Object.assign(slider, { type: 'range', min: 0, max: state.unit === 'fixed' ? 160 : 20, value: state.padding });
+  slider.setAttribute('aria-label', 'Padding amount');
+  const amount = document.createElement('output');
+  const show = () => { amount.textContent = state.unit === 'fixed' ? `${state.padding} pt` : `${state.padding}% of the longer side`; };
+  show();
+  slider.addEventListener('input', () => { state.padding = Number(slider.value); show(); drawStage(); });
+  controls.lastElementChild.append(slider, amount);
+  choice('Shadow', 'shadow', ['as captured', 'always', 'none']);
+  choice('Outer corners', 'corners', ['square', 'rounded']);
+  drawStage();
+}
+
+function step(by) {
+  const keys = Object.keys(variants);
+  state.variant = keys[(keys.indexOf(state.variant) + by + keys.length) % keys.length];
+  reset();
+  try { history.replaceState(null, '', '?variant=' + state.variant); } catch {}
+  draw();
+}
+document.getElementById('previous').addEventListener('click', () => step(-1));
+document.getElementById('next').addEventListener('click', () => step(1));
+addEventListener('keydown', event => {
+  if (event.target.matches?.('input, textarea, [contenteditable]')) return;
+  if (event.key === 'ArrowLeft') step(-1);
+  if (event.key === 'ArrowRight') step(1);
+});
+Promise.all([...document.querySelectorAll('#assets img')].map(img => img.decode())).then(draw);
+</script>
