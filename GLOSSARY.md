@@ -13,7 +13,7 @@ A still **Capture**.
 _Avoid_: Image, picture
 
 **Recording**:
-A moving **Capture**, kept as a video or a GIF.
+A moving **Capture**, as a video or a GIF.
 _Avoid_: Clip, screencast
 
 **Target**:
@@ -37,5 +37,5 @@ The current wallpaper, with padding, placed behind the window in a **Screenshot*
 _Avoid_: Backdrop, frame
 
 **Text Recognition**:
-Taking the text shown in an **Area** and keeping no image of it, so it is not a **Capture**.
+Reading the text shown in an **Area**. It gives text, not an image or a video, so it is not a **Capture**.
 _Avoid_: OCR capture, text capture
