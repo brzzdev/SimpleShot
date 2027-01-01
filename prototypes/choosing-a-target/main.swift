@@ -4,7 +4,7 @@ import Carbon.HIToolbox
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private var chooser: Chooser?
   private var isFreezing = false
-  private var look = Look(.quick)
+  private var look = Look(.magnifyOnPointer)
   private var options = Options()
   private var preview: PreviewWindow?
   private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)

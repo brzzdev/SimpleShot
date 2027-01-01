@@ -78,10 +78,16 @@ final class OverlayView: NSView {
     loupe.magnificationFilter = .nearest
     loupe.masksToBounds = true
     loupeCentre.fillColor = nil
-    loupeCentre.path = CGPath(
-      rect: CGRect(
-        x: (size - Self.loupeCell) / 2, y: (size - Self.loupeCell) / 2,
-        width: Self.loupeCell, height: Self.loupeCell), transform: nil)
+    let centre = CGRect(
+      x: (size - Self.loupeCell) / 2, y: (size - Self.loupeCell) / 2,
+      width: Self.loupeCell, height: Self.loupeCell)
+    let crosshair = CGMutablePath()
+    crosshair.addRect(centre)
+    crosshair.addLines(between: [CGPoint(x: 0, y: size / 2), CGPoint(x: centre.minX, y: size / 2)])
+    crosshair.addLines(between: [CGPoint(x: centre.maxX, y: size / 2), CGPoint(x: size, y: size / 2)])
+    crosshair.addLines(between: [CGPoint(x: size / 2, y: 0), CGPoint(x: size / 2, y: centre.minY)])
+    crosshair.addLines(between: [CGPoint(x: size / 2, y: centre.maxY), CGPoint(x: size / 2, y: size)])
+    loupeCentre.path = crosshair
     loupeCentre.strokeColor = NSColor.systemRed.cgColor
     loupe.addSublayer(loupeCentre)
 
@@ -102,13 +108,24 @@ final class OverlayView: NSView {
   override func resetCursorRects() { addCursorRect(bounds, cursor: chooser.cursor) }
   override func keyDown(with event: NSEvent) { chooser.keyDown(event) }
   override func keyUp(with event: NSEvent) { chooser.keyUp(event) }
-  override func mouseMoved(with event: NSEvent) { chooser.pointerMoved(to: point(event)) }
+  override func mouseMoved(with event: NSEvent) {
+    chooser.modifiersChanged(event.modifierFlags)
+    chooser.pointerMoved(to: point(event))
+  }
   override func mouseDown(with event: NSEvent) {
     window?.makeKey()
     chooser.pointerDown(at: point(event), clicks: event.clickCount)
   }
-  override func mouseDragged(with event: NSEvent) { chooser.pointerDragged(to: point(event)) }
+  override func mouseDragged(with event: NSEvent) {
+    chooser.modifiersChanged(event.modifierFlags)
+    chooser.pointerDragged(to: point(event))
+  }
   override func mouseUp(with event: NSEvent) { chooser.pointerUp() }
+  override func flagsChanged(with event: NSEvent) { chooser.modifiersChanged(event.modifierFlags) }
+  // Control-click can arrive as a right click.
+  override func rightMouseDown(with event: NSEvent) { mouseDown(with: event) }
+  override func rightMouseDragged(with event: NSEvent) { mouseDragged(with: event) }
+  override func rightMouseUp(with event: NSEvent) { mouseUp(with: event) }
 
   private func point(_ event: NSEvent) -> CGPoint {
     let local = convert(event.locationInWindow, from: nil)
@@ -145,7 +162,7 @@ final class OverlayView: NSView {
     lines.isHidden = !(isAiming && look.aim == .lines)
     if !lines.isHidden { lines.path = linePath(pointer) }
 
-    loupe.isHidden = !(isAiming && look.aim == .loupe)
+    loupe.isHidden = !(isAiming && chooser.isMagnifying)
     if !loupe.isHidden { renderLoupe(pointer) }
 
     renderReadout(area: area, hovered: hovered, isAiming: isAiming, look: look, pointer: pointer)
@@ -254,6 +271,10 @@ final class OverlayView: NSView {
           width: inside.width, height: inside.height))
       loupe.contents = context.makeImage()
     }
+    if chooser.look.aim == .heldOnPointer {
+      loupe.position = pointer
+      return
+    }
     let reach = loupe.bounds.width / 2 + 24
     loupe.position = CGPoint(
       x: pointer.x + (pointer.x + reach * 2 > bounds.maxX ? -reach : reach),
@@ -285,10 +306,12 @@ final class OverlayView: NSView {
       readout.layer.isHidden = true
       return
     }
-    readout.set(
-      area.map { size($0.size) }
-        ?? "\(Int(pointer.x * factor)), \(Int(pointer.y * factor))")
-    if look.aim == .loupe {
+    guard let area else {
+      readout.layer.isHidden = true
+      return
+    }
+    readout.set(size(area.size))
+    if !loupe.isHidden {
       readout.centre(
         at: CGPoint(x: loupe.position.x, y: loupe.position.y + loupe.bounds.height / 2 + 18), in: bounds)
     } else {

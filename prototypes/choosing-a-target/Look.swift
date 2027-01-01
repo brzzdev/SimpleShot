@@ -1,9 +1,12 @@
 // PROTOTYPE: thrown away once "Prototype choosing a Target" is answered.
-// Three ways to choose a Target, switched with Tab while choosing:
-//   A Quick, B Careful, C Precise. Every part can also be mixed from the menu.
+// Ways to choose a Target, switched with Tab while choosing. A to C were the first round;
+// D and E answer "like CleanShot: a crosshair that magnifies while Control is held".
+// Every part can also be mixed from the menu.
 
 struct Look {
   enum Variant: String, CaseIterable {
+    case magnifyOnPointer = "D  Hold ⌃ to magnify the crosshair"
+    case magnifyBeside = "E  Hold ⌃ to magnify beside it"
     case quick = "A  Quick"
     case careful = "B  Careful"
     case precise = "C  Precise"
@@ -11,6 +14,8 @@ struct Look {
 
   enum Aim: String, CaseIterable {
     case lines = "Full-screen lines"
+    case heldBeside = "Crosshair, magnified beside it with ⌃"
+    case heldOnPointer = "Crosshair, magnified with ⌃"
     case loupe = "Magnifier"
     case plain = "Crosshair only"
   }
@@ -40,6 +45,10 @@ struct Look {
   init(_ variant: Variant) {
     self.variant = variant
     switch variant {
+    case .magnifyOnPointer:
+      (aim, dimming, release, highlight) = (.heldOnPointer, .whileDrawing, .capture, .lift)
+    case .magnifyBeside:
+      (aim, dimming, release, highlight) = (.heldBeside, .whileDrawing, .capture, .lift)
     case .quick:
       (aim, dimming, release, highlight) = (.lines, .whileDrawing, .capture, .tint)
     case .careful:

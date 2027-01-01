@@ -29,6 +29,9 @@ final class Chooser {
   private(set) var drag: Drag?
   private(set) var mode: Mode
   private(set) var pointer: CGPoint
+  /// Control may still be down from the shortcut, so it counts only once it has been released.
+  private var hasReleasedControl = false
+  private(set) var isControlDown = false
   private let previousApp = NSWorkspace.shared.frontmostApplication
   private var isSpaceDown = false
   private var shownCursor: NSCursor?
@@ -36,6 +39,14 @@ final class Chooser {
   private var panels: [OverlayPanel] = []
 
   var hovered: FrozenWindow? { mode == .window ? freeze.window(at: pointer) : nil }
+  var isMagnifying: Bool {
+    guard mode == .area, !isAdjusting else { return false }
+    switch look.aim {
+    case .heldBeside, .heldOnPointer: return isControlDown
+    case .loupe: return true
+    case .lines, .plain: return false
+    }
+  }
   var isAdjusting: Bool { area != nil && look.release == .adjust && !isDrawing }
   var isDrawing: Bool { if case .drawing = drag { true } else { false } }
 
@@ -46,6 +57,7 @@ final class Chooser {
     self.mode = mode
     self.options = options
     pointer = CGEvent(source: nil)?.location ?? .zero
+    hasReleasedControl = !NSEvent.modifierFlags.contains(.control)
   }
 
   func show() {
@@ -153,6 +165,14 @@ final class Chooser {
     }
   }
 
+  func modifiersChanged(_ flags: NSEvent.ModifierFlags) {
+    let isDown = flags.contains(.control)
+    if !isDown { hasReleasedControl = true }
+    guard isControlDown != (isDown && hasReleasedControl) else { return }
+    isControlDown.toggle()
+    render()
+  }
+
   func keyUp(_ event: NSEvent) {
     if Int(event.keyCode) == kVK_Space { isSpaceDown = false }
   }
@@ -216,8 +236,12 @@ final class Chooser {
     return edges
   }
 
+  private static let hiddenCursor = NSCursor(
+    image: NSImage(size: CGSize(width: 1, height: 1), flipped: false) { _ in true }, hotSpot: .zero)
+
   var cursor: NSCursor {
     if mode == .window { return .pointingHand }
+    if isMagnifying, look.aim == .heldOnPointer { return Self.hiddenCursor }
     guard isAdjusting, let area else { return .crosshair }
     switch edges(at: pointer) {
     case [.top, .left]: return .frameResize(position: .topLeft, directions: .all)
