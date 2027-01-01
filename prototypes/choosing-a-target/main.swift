@@ -19,6 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     registerHotKeys()
   }
 
+  func applicationDidBecomeActive(_ notification: Notification) { chooser?.render() }
+
   func menuNeedsUpdate(_ menu: NSMenu) {
     menu.removeAllItems()
     menu.addItem(actionItem("Choose an Area   ⌃⌥⌘4") { [self] in choose(.area) })

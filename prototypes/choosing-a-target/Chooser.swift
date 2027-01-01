@@ -65,7 +65,8 @@ final class Chooser {
     panels.forEach { $0.orderFrontRegardless() }
     let current = panels.first { $0.display.frame.contains(pointer) } ?? panels.first
     current?.makeKey()
-    NSApp.activate()  // Without this, macOS often keeps the arrow instead of the crosshair.
+    // Only the active app can change the pointer, and macOS refuses a plain activate() after a menu.
+    NSApp.activate(ignoringOtherApps: true)
     render()
   }
 
