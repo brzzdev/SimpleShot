@@ -1,12 +1,11 @@
 // PROTOTYPE: thrown away once "Prototype choosing a Target" is answered.
 // Ways to choose a Target, switched with Tab while choosing. A to C were the first round;
-// D and E answer "like CleanShot: a crosshair that magnifies while Control is held".
+// D copies CleanShot X: a crosshair, with lines and a magnifier while Control or Command is held.
 // Every part can also be mixed from the menu.
 
 struct Look {
   enum Variant: String, CaseIterable {
-    case magnifyOnPointer = "D  Hold ⌃ to magnify the crosshair"
-    case magnifyBeside = "E  Hold ⌃ to magnify beside it"
+    case cleanShot = "D  Like CleanShot (hold ⌃ or ⌘)"
     case quick = "A  Quick"
     case careful = "B  Careful"
     case precise = "C  Precise"
@@ -14,14 +13,14 @@ struct Look {
 
   enum Aim: String, CaseIterable {
     case lines = "Full-screen lines"
-    case heldBeside = "Crosshair, magnified beside it with ⌃"
-    case heldOnPointer = "Crosshair, magnified with ⌃"
+    case held = "Crosshair, lines and magnifier while held"
     case loupe = "Magnifier"
     case plain = "Crosshair only"
   }
 
   enum Dimming: String, CaseIterable {
     case always = "From the start"
+    case never = "Never, with a light fill in the Area"
     case whileDrawing = "Once an Area is drawn"
   }
 
@@ -45,10 +44,8 @@ struct Look {
   init(_ variant: Variant) {
     self.variant = variant
     switch variant {
-    case .magnifyOnPointer:
-      (aim, dimming, release, highlight) = (.heldOnPointer, .whileDrawing, .capture, .lift)
-    case .magnifyBeside:
-      (aim, dimming, release, highlight) = (.heldBeside, .whileDrawing, .capture, .lift)
+    case .cleanShot:
+      (aim, dimming, release, highlight) = (.held, .never, .capture, .lift)
     case .quick:
       (aim, dimming, release, highlight) = (.lines, .whileDrawing, .capture, .tint)
     case .careful:
@@ -73,5 +70,6 @@ struct Options {
 
   var hidden = Hidden.iconsAndWidgets
   var showsPointer = false
+  var showsPosition = false
   var unit = Unit.pixels
 }

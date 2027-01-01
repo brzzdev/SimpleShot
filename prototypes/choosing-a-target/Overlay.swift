@@ -38,11 +38,12 @@ final class OverlayView: NSView {
   private let lines = CAShapeLayer()
   private let loupe = CALayer()
   private let loupeCentre = CAShapeLayer()
+  private let numbers = PlainNumbers()
   private let readout = Pill(size: 12)
   private let tint = CAShapeLayer()
 
-  private static let loupePixels = 17
-  private static let loupeCell: CGFloat = 8
+  private static let loupePixels = 19
+  private static let loupeCell: CGFloat = 7
 
   init(display: FrozenDisplay, chooser: Chooser) {
     self.chooser = chooser
@@ -71,27 +72,23 @@ final class OverlayView: NSView {
     lines.shadowRadius = 1
 
     let size = CGFloat(Self.loupePixels) * Self.loupeCell
-    loupe.borderColor = NSColor.gray.cgColor
+    loupe.borderColor = NSColor(white: 0.4, alpha: 1).cgColor
     loupe.borderWidth = 2
     loupe.bounds = CGRect(x: 0, y: 0, width: size, height: size)
-    loupe.cornerRadius = size / 2
+    loupe.cornerRadius = 9
     loupe.magnificationFilter = .nearest
     loupe.masksToBounds = true
-    loupeCentre.fillColor = nil
-    let centre = CGRect(
-      x: (size - Self.loupeCell) / 2, y: (size - Self.loupeCell) / 2,
-      width: Self.loupeCell, height: Self.loupeCell)
-    let crosshair = CGMutablePath()
-    crosshair.addRect(centre)
-    crosshair.addLines(between: [CGPoint(x: 0, y: size / 2), CGPoint(x: centre.minX, y: size / 2)])
-    crosshair.addLines(between: [CGPoint(x: centre.maxX, y: size / 2), CGPoint(x: size, y: size / 2)])
-    crosshair.addLines(between: [CGPoint(x: size / 2, y: 0), CGPoint(x: size / 2, y: centre.minY)])
-    crosshair.addLines(between: [CGPoint(x: size / 2, y: centre.maxY), CGPoint(x: size / 2, y: size)])
-    loupeCentre.path = crosshair
-    loupeCentre.strokeColor = NSColor.systemRed.cgColor
+    let centre = (size - Self.loupeCell) / 2
+    let bands = CGMutablePath()
+    bands.addRect(CGRect(x: 0, y: centre, width: centre, height: Self.loupeCell))
+    bands.addRect(CGRect(x: centre + Self.loupeCell, y: centre, width: centre, height: Self.loupeCell))
+    bands.addRect(CGRect(x: centre, y: 0, width: Self.loupeCell, height: centre))
+    bands.addRect(CGRect(x: centre, y: centre + Self.loupeCell, width: Self.loupeCell, height: centre))
+    loupeCentre.fillColor = NSColor.black.withAlphaComponent(0.45).cgColor
+    loupeCentre.path = bands
     loupe.addSublayer(loupeCentre)
 
-    for sublayer in [dim, tint, lifted, lines, border, handles, loupe, readout.layer, hint.layer] {
+    for sublayer in [dim, tint, lifted, lines, border, handles, loupe, numbers.layer, readout.layer, hint.layer] {
       sublayer.contentsScale = display.scale
       layer?.addSublayer(sublayer)
     }
@@ -156,10 +153,11 @@ final class OverlayView: NSView {
     renderDim(area: area, hovered: hovered, look: look)
     renderWindow(hovered, look: look)
 
+    border.fillColor = look.dimming == .never ? NSColor.gray.withAlphaComponent(0.25).cgColor : nil
     border.path = area.map { CGPath(rect: $0.insetBy(dx: -0.5, dy: -0.5), transform: nil) }
     handles.path = area.flatMap { chooser.isAdjusting ? handlePath($0) : nil }
 
-    lines.isHidden = !(isAiming && look.aim == .lines)
+    lines.isHidden = !(isAiming && (look.aim == .lines || look.aim == .held && chooser.isMagnifying))
     if !lines.isHidden { lines.path = linePath(pointer) }
 
     loupe.isHidden = !(isAiming && chooser.isMagnifying)
@@ -172,7 +170,9 @@ final class OverlayView: NSView {
   private func renderDim(area: CGRect?, hovered: FrozenWindow?, look: Look) {
     let isWindow = chooser.mode == .window
     dim.isHidden =
-      isWindow ? look.highlight == .tint : look.dimming == .whileDrawing && area == nil
+      isWindow
+      ? look.highlight == .tint
+      : look.dimming == .never || look.dimming == .whileDrawing && area == nil
     guard !dim.isHidden else { return }
     let path = CGMutablePath()
     path.addRect(bounds)
@@ -271,14 +271,10 @@ final class OverlayView: NSView {
           width: inside.width, height: inside.height))
       loupe.contents = context.makeImage()
     }
-    if chooser.look.aim == .heldOnPointer {
-      loupe.position = pointer
-      return
-    }
-    let reach = loupe.bounds.width / 2 + 24
+    let reach = loupe.bounds.width / 2 + 20
     loupe.position = CGPoint(
       x: pointer.x + (pointer.x + reach * 2 > bounds.maxX ? -reach : reach),
-      y: pointer.y + (pointer.y + reach * 2 + 30 > bounds.maxY ? -reach : reach))
+      y: pointer.y + (pointer.y + reach * 2 + 30 > bounds.maxY ? -reach : reach + 8))
   }
 
   private func renderReadout(
@@ -288,9 +284,25 @@ final class OverlayView: NSView {
     func size(_ size: CGSize) -> String {
       "\(Int((size.width * factor).rounded())) × \(Int((size.height * factor).rounded()))"
     }
+    readout.layer.isHidden = true
+    numbers.layer.isHidden = true
+    if isAiming, look.aim == .held {
+      let values = area.map { ($0.width, $0.height) } ?? (pointer.x, pointer.y)
+      guard area != nil || chooser.options.showsPosition else { return }
+      numbers.layer.isHidden = false
+      numbers.set("\(Int((values.0 * factor).rounded()))\n\(Int((values.1 * factor).rounded()))")
+      numbers.layer.position = CGPoint(
+        x: min(pointer.x + 8, bounds.maxX - numbers.layer.bounds.width),
+        y: min(pointer.y + 3, bounds.maxY - numbers.layer.bounds.height))
+      return
+    }
     readout.layer.isHidden = false
 
     if let hovered, hovered.frame.intersects(display.frame), look.highlight != .tint {
+      guard look.variant != .cleanShot else {
+        readout.layer.isHidden = true
+        return
+      }
       readout.set("\(hovered.owner)   \(size(hovered.frame.size))")
       let visible = local(hovered.frame).intersection(bounds)
       readout.centre(at: CGPoint(x: visible.midX, y: visible.midY), in: bounds)
@@ -327,6 +339,30 @@ final class OverlayView: NSView {
       : chooser.mode == .area ? "Space: Window" : "Space: Area"
     hint.set("PROTOTYPE   \(look.variant.rawValue)   Tab: next look   \(action)   Esc: cancel")
     hint.centre(at: CGPoint(x: bounds.midX, y: bounds.maxY - 90), in: bounds)
+  }
+}
+
+/// Two lines of black text with a white edge, readable on anything without a background.
+final class PlainNumbers {
+  let layer = CATextLayer()
+
+  init() {
+    layer.anchorPoint = .zero
+    layer.shadowColor = .white
+    layer.shadowOffset = .zero
+    layer.shadowOpacity = 1
+    layer.shadowRadius = 1
+  }
+
+  func set(_ string: String) {
+    let text = NSAttributedString(
+      string: string,
+      attributes: [
+        .font: NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .medium),
+        .foregroundColor: NSColor.black,
+      ])
+    layer.string = text
+    layer.bounds.size = CGSize(width: ceil(text.size().width) + 1, height: ceil(text.size().height))
   }
 }
 

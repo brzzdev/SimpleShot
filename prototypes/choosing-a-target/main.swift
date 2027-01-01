@@ -4,7 +4,7 @@ import Carbon.HIToolbox
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private var chooser: Chooser?
   private var isFreezing = false
-  private var look = Look(.magnifyOnPointer)
+  private var look = Look(.cleanShot)
   private var options = Options()
   private var preview: PreviewWindow?
   private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -41,6 +41,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     menu.addItem(submenu("Sizes in", \.options.unit))
     menu.addItem(actionItem("Pointer in the Screenshot", isOn: options.showsPointer) { [self] in
       options.showsPointer.toggle()
+    })
+    menu.addItem(actionItem("Position before drawing", isOn: options.showsPosition) { [self] in
+      options.showsPosition.toggle()
     })
     menu.addItem(.separator())
     menu.addItem(actionItem("Open test windows") { [self] in testWindows = TestWindows() })
