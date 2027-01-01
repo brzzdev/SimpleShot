@@ -1,11 +1,12 @@
 // PROTOTYPE: thrown away once "Prototype choosing a Target" is answered.
 // Ways to choose a Target, switched with Tab while choosing. A to C were the first round;
-// D copies CleanShot X: a crosshair, with lines and a magnifier while Control or Command is held.
+// D copies CleanShot X: a crosshair, with lines and a magnifier while Command is held, and
+// macOS's Window highlight. D is the one that was chosen.
 // Every part can also be mixed from the menu.
 
 struct Look {
   enum Variant: String, CaseIterable {
-    case cleanShot = "D  Like CleanShot (hold ⌃ or ⌘)"
+    case cleanShot = "D  Like CleanShot (hold ⌘)"
     case quick = "A  Quick"
     case careful = "B  Careful"
     case precise = "C  Precise"
@@ -32,7 +33,7 @@ struct Look {
   enum Highlight: String, CaseIterable {
     case lift = "Lifted out whole"
     case spotlight = "Everything else dimmed"
-    case tint = "Tinted blue"
+    case tint = "Tinted, like macOS"
   }
 
   var variant: Variant
@@ -45,7 +46,7 @@ struct Look {
     self.variant = variant
     switch variant {
     case .cleanShot:
-      (aim, dimming, release, highlight) = (.held, .never, .capture, .lift)
+      (aim, dimming, release, highlight) = (.held, .never, .capture, .tint)
     case .quick:
       (aim, dimming, release, highlight) = (.lines, .whileDrawing, .capture, .tint)
     case .careful:

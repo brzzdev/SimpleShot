@@ -57,7 +57,7 @@ final class Chooser {
     self.mode = mode
     self.options = options
     pointer = CGEvent(source: nil)?.location ?? .zero
-    hasReleasedKeys = NSEvent.modifierFlags.isDisjoint(with: [.command, .control])
+    hasReleasedKeys = !NSEvent.modifierFlags.contains(.command)
   }
 
   func show() {
@@ -167,7 +167,7 @@ final class Chooser {
   }
 
   func modifiersChanged(_ flags: NSEvent.ModifierFlags) {
-    let isDown = !flags.isDisjoint(with: [.command, .control])
+    let isDown = flags.contains(.command)
     if !isDown { hasReleasedKeys = true }
     guard isMagnifierKeyDown != (isDown && hasReleasedKeys) else { return }
     isMagnifierKeyDown.toggle()
@@ -237,8 +237,25 @@ final class Chooser {
     return edges
   }
 
+  private static let camera: NSCursor = {
+    func symbol(_ size: CGFloat, _ colour: NSColor) -> NSImage? {
+      NSImage(systemSymbolName: "camera.fill", accessibilityDescription: nil)?
+        .withSymbolConfiguration(.init(pointSize: size, weight: .bold).applying(.init(paletteColors: [colour])))
+    }
+    let size = CGSize(width: 28, height: 24)
+    let image = NSImage(size: size, flipped: false) { bounds in
+      for image in [symbol(17, .white), symbol(14, .black)].compactMap(\.self) {
+        image.draw(
+          at: CGPoint(x: bounds.midX - image.size.width / 2, y: bounds.midY - image.size.height / 2),
+          from: .zero, operation: .sourceOver, fraction: 1)
+      }
+      return true
+    }
+    return NSCursor(image: image, hotSpot: CGPoint(x: size.width / 2, y: size.height / 2))
+  }()
+
   var cursor: NSCursor {
-    if mode == .window { return .pointingHand }
+    if mode == .window { return Self.camera }
     guard isAdjusting, let area else { return .crosshair }
     switch edges(at: pointer) {
     case [.top, .left]: return .frameResize(position: .topLeft, directions: .all)

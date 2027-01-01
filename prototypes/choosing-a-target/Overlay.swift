@@ -56,9 +56,8 @@ final class OverlayView: NSView {
 
     dim.fillColor = NSColor.black.withAlphaComponent(0.45).cgColor
     dim.fillRule = .evenOdd
-    tint.fillColor = NSColor.systemBlue.withAlphaComponent(0.35).cgColor
-    tint.strokeColor = NSColor.systemBlue.cgColor
-    tint.lineWidth = 2
+    // Measured from macOS's own window highlight.
+    tint.fillColor = CGColor(srgbRed: 135 / 255, green: 185 / 255, blue: 231 / 255, alpha: 0.5)
     border.fillColor = nil
     border.strokeColor = NSColor.white.cgColor
     border.lineWidth = 1
