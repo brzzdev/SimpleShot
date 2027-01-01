@@ -25,7 +25,7 @@ A rectangle the user draws on the display.
 _Avoid_: Crop, region, selection
 
 **Window**:
-One window, without whatever overlaps it.
+One window with any menu, popover, or sheet it has open, without whatever else overlaps it. A menu or panel that belongs to no window counts as one; the Dock, menu bar, wallpaper, and notification banners don't.
 _Avoid_: App capture
 
 **Screen**:
