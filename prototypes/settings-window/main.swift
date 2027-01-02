@@ -9,7 +9,7 @@ enum Layout: String, CaseIterable {
 final class AppDelegate: NSObject, NSApplicationDelegate {
   private let model = Model()
   private lazy var parts = Parts(model) { [self] in openSetup() }
-  private var layout = Layout.allCases.first { $0.rawValue.hasPrefix(UserDefaults.standard.string(forKey: "Layout") ?? "A") }!
+  private var layout = Layout.allCases.first { $0.rawValue.hasPrefix(UserDefaults.standard.string(forKey: "Layout") ?? "B") }!
   private var settings: NSWindow?
   private var setup: NSWindow?
   private let strip = NSPanel(
@@ -95,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private func make() -> NSWindow {
     switch layout {
     case .onePage: OnePageWindow(parts)
-    case .sidebar: SidebarWindow(parts, setup: setupSteps(parts, width: 460))
+    case .sidebar: SidebarWindow(parts)
     case .tabs: TabsWindow(parts)
     }
   }

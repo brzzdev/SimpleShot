@@ -141,9 +141,10 @@ final class Parts {
   }
 
   func restore() -> NSButton {
-    let restore = button("Restore Default Shortcuts") { [model] in
+    let restore = button("Restore Defaults") { [model] in
       model.shortcuts = Dictionary(uniqueKeysWithValues: Command.allCases.map { ($0, $0.usual) })
     }
+    restore.toolTip = "Restores every shortcut"
     model.observe(restore) { [model] in
       $0.isEnabled = Command.allCases.contains { model.shortcuts[$0] != .some($0.usual) }
     }
@@ -181,11 +182,12 @@ func rows(_ width: CGFloat, _ items: [(String, String?, NSView)]) -> NSView {
     }
     var words: [NSView] = [label(item.0)]
     if let detail = item.1 { words.append(caption(detail, width: width - 120)) }
-    let row = stack(.horizontal, 8, [stack(.vertical, 1, words), NSView(), item.2])
-    row.edgeInsets = NSEdgeInsets(top: item.1 == nil ? 4 : 7, left: 0, bottom: item.1 == nil ? 4 : 7, right: 0)
+    let text = stack(.vertical, 1, words)
+    let row = stack(.horizontal, 8, [text, NSView(), item.2])
     column.addArrangedSubview(row)
     row.widthAnchor.constraint(equalToConstant: width - 20).isActive = true
-    row.heightAnchor.constraint(greaterThanOrEqualToConstant: 32).isActive = true
+    row.heightAnchor.constraint(greaterThanOrEqualToConstant: 34).isActive = true
+    row.heightAnchor.constraint(greaterThanOrEqualTo: text.heightAnchor, constant: 14).isActive = true
   }
   let inset = NSView()
   column.translatesAutoresizingMaskIntoConstraints = false
