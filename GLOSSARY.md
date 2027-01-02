@@ -32,6 +32,10 @@ _Avoid_: App capture
 The whole of one display.
 _Avoid_: Desktop, fullscreen, monitor
 
+**Frozen Screen**:
+Every display and window as it looked when a shortcut was pressed, shown while the user chooses a **Target**, or an **Area** for **Text Recognition**.
+_Avoid_: Freeze, overlay, snapshot
+
 **Background**:
 The current wallpaper, with padding, placed behind the window in a **Screenshot** of a **Window**.
 _Avoid_: Backdrop, frame
