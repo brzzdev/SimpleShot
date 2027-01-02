@@ -4,4 +4,4 @@ SimpleShot's state lives in TCA 2, except while the user chooses a Target on the
 
 ## Considered Options
 
-- **A TCA 2 feature like the rest.** One way of working throughout, and its tests would use the same store. But every pointer move would be an action, for state that no other feature needs.
+- **A TCA 2 feature like the rest.** One way of working throughout, and its tests would use the same store. But every pointer move would go through the store, for state that no other feature needs.
